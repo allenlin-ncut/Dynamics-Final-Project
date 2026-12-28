@@ -570,52 +570,80 @@
       };
 
       const slides = [
+        // ===== Part 1：PPT 設計理念（6 頁） =====
         {
-          title: "動力學 3-2 ｜ 搭電梯量體重（例題 3-6）",
-          html: `<p>透過 <strong>牛頓第二定律 (ΣF = ma)</strong> 與 <strong>自由體圖隔離法</strong>，解讀搭電梯時的視重變化。</p>
-                 <div class="ppt-highlight">核心觀念：體重計量到的是支撐力 R，不是重力 mg！</div>`,
+          title: "動力學 3-2 期末小專題｜3-6 例題（封面）",
+          html: `<p><strong>搭電梯量體重 3D 互動模擬器</strong></p>
+                 <p>結合牛頓第二定律 (ΣF = ma)、自由體圖隔離法與純原生 HTML5 Canvas 3D 透視互動視覺化。</p>
+                 <div class="ppt-highlight">Part 1：設計理念（6 頁） ｜ Part 2：計算過程（4 頁）</div>`,
           preset: "ex36"
         },
         {
-          title: "1. 例題 3-6 已知條件",
-          html: `<p>• 乘客質量：<strong>m = 80 kg</strong></p>
-                 <p>• 電梯車廂質量：<strong>M<sub>c</sub> = 720 kg</strong></p>
-                 <p>• 向上鋼索張力：<strong>T = 8,500 N</strong></p>
-                 <p>• 重力加速度：<strong>g = 9.81 m/s²</strong></p>`,
+          title: "設計理念 1/6｜題目來源與專題核心問題",
+          html: `<p><strong>例題 3-6 條件：</strong>乘客 <strong>m = 80 kg</strong>、車廂 <strong>M<sub>c</sub> = 720 kg</strong>、鋼索張力 <strong>T = 8,500 N</strong>、<strong>g = 9.81 m/s²</strong>。</p>
+                 <p>• ① 解決學習痛點：課本靜態圖難以直覺區分「實重 mg」與「視重 R」。</p>
+                 <p>• ② 互動參數實驗：即時調整 T、m、M<sub>c</sub> 觀察加速、等速、減速與斷索失重。</p>
+                 <p>• ③ 課堂整合簡報：內建 PPT 講解與下載，支援一鍵連動模擬。</p>`,
           preset: "ex36"
         },
         {
-          title: "2. 步驟一：隔離整台電梯求加速度 a",
-          html: `<p>將車廂與乘客視為一體，總質量 = 720 + 80 = <strong>800 kg</strong>，總重 = <strong>7,848 N</strong>。</p>
-                 <div class="ppt-highlight">a<sub>y</sub> = (8500 − 7848) / 800 = 0.815 m/s²</div>
-                 <p>因為張力大於總重，電梯產生<strong>向上加速度</strong>。</p>`,
+          title: "設計理念 2/6｜物理模型假設與邊界條件",
+          html: `<p>• <strong>剛體與質點簡化：</strong>乘客與車廂共具相同加速度 a<sub>y</sub>，僅考慮一維鉛直運動（向上為正 +y）。</p>
+                 <p>• <strong>理想鋼索：</strong>忽略鋼索質量與空氣阻力，張力 T 均勻傳遞。</p>
+                 <p>• <strong>單向接觸約束：</strong>彈簧秤僅能推不可拉，故 <strong>R = max(0, m(g + a<sub>y</sub>))</strong>。</p>
+                 <p>• <strong>極端斷索邊界：</strong>解除限制允許 T = 0 觸發自由落體（a<sub>y</sub> = −9.81 m/s²）。</p>`,
+          preset: "ex36"
+        },
+        {
+          title: "設計理念 3/6｜畫面設計（一）：馬卡龍配色與版面",
+          html: `<p>• <strong>低飽和馬卡龍配色：</strong>奶油白背景 #FFF9F5、薄荷綠主色 #7FD8BE、草莓粉強調 #FFB7C5、芋頭紫簡報 #D8CCFF、檸檬黃下載 #FFE28A。</p>
+                 <p>• <strong>雙欄響應式排版：</strong>左側 3D 互動畫布與即時推導看板；右側圓盤磅秤、垂直張力拉桿與 5 色狀態燈號表。</p>
+                 <p>• <strong>等寬數字排版 (tabular-nums)：</strong>避免數據即時跳動時左右晃動。</p>`,
+          preset: "ex36"
+        },
+        {
+          title: "設計理念 4/6｜畫面設計（二）：純原生 3D 透視引擎",
+          html: `<p>• <strong>4 步渲染管線：</strong>3D 幾何建模 → 相機旋轉矩陣 (Yaw/Pitch) → 透視除法投影 → 畫家演算法依深度 z 排序繪製。</p>
+                 <p>• <strong>零外部依賴：</strong>不依賴 Three.js / WebGL，單一 HTML 檔可離線執行、免費部署零失敗風險。</p>
+                 <p>• <strong>並排對照 (Split View)：</strong>左視窗隔離乘客 FBD，右視窗整台電梯 FBD，同步旋轉縮放。</p>`,
+          preset: "ex36"
+        },
+        {
+          title: "設計理念 5/6｜想傳達的三大核心物理重點",
+          html: `<p>• <strong>重點一（視重 ≠ 實重）：</strong>重力 mg 固定不變，體重計量到的是支撐力 <strong>R = m(g + a<sub>y</sub>)</strong>。</p>
+                 <p>• <strong>重點二（隔離法邏輯）：</strong>先取「整體」消除內力 R 求 a<sub>y</sub>，再隔離「乘客」代回求 R。</p>
+                 <p>• <strong>重點三（失重本質）：</strong>斷索時整體同以 g 落下 (a<sub>y</sub> = −g)，人與秤無擠壓故 <strong>R = 0</strong>。</p>`,
+          preset: "break"
+        },
+        // ===== Part 2：計算過程說明（4 頁） =====
+        {
+          title: "計算過程 1/4｜自由體圖（FBD）：整體 vs 局部",
+          html: `<p>• <strong>(1) 整台電梯 FBD：</strong>總質量 M<sub>c</sub> + m = <strong>800 kg</strong>，受向上張力 T = 8,500 N 與向下總重 W = 7,848 N（內力 R 抵消）。</p>
+                 <p>• <strong>(2) 隔離乘客 FBD：</strong>質量 m = <strong>80 kg</strong>，切開接觸面後受向上支撐力 R 與向下重力 mg = 784.8 N。</p>
+                 <div class="ppt-highlight">座標設定：向上為正 (+y)，兩者共具加速度 a<sub>y</sub></div>`,
+          preset: "ex36"
+        },
+        {
+          title: "計算過程 2/4｜建立鉛直方向運動方程式",
+          html: `<p>依牛頓第二定律 <strong>ΣF<sub>y</sub> = m · a<sub>y</sub></strong>（向上為正）：</p>
+                 <p>• <strong>方程式 ①（整台電梯）：</strong>T − (M<sub>c</sub> + m)g = (M<sub>c</sub> + m) a<sub>y</sub></p>
+                 <p>• <strong>方程式 ②（隔離乘客）：</strong>R − mg = m a<sub>y</sub> → <strong>R = m(g + a<sub>y</sub>)</strong></p>
+                 <p>• <strong>運動學公式 (v<sub>0</sub> = 0)：</strong>v<sub>y</sub>(t) = a<sub>y</sub> · t ｜ Δy(t) = ½ a<sub>y</sub> t²</p>`,
           preset: "up"
         },
         {
-          title: "3. 步驟二：隔離乘客求視重 R",
-          html: `<p>改以乘客單獨作為自由體圖，受向上支撐力 R 與向下重力 mg。</p>
-                 <div class="ppt-highlight">R = m(g + a<sub>y</sub>) = 80 × (9.81 + 0.815) = 850.0 N</div>
-                 <p>換算約 <strong>86.6 kgf</strong>，感覺比平常變重了！</p>`,
-          preset: "ex36"
-        },
-        {
-          title: "4. t = 3.00 秒運動學檢核",
-          html: `<p>若電梯由靜止出發並維持 <strong>a = 0.815 m/s²</strong>：</p>
-                 <p>• 3 秒後速度：<strong>v = at = 2.45 m/s</strong></p>
-                 <p>• 3 秒上升位移：<strong>Δy = ½at² = 3.67 m</strong></p>`,
+          title: "計算過程 3/4｜代數代入與數值求解",
+          html: `<p>• <strong>Step 1（求 a<sub>y</sub>）：</strong>(8,500 − 7,848) / 800 = 652 / 800 = <strong>+0.815 m/s²</strong></p>
+                 <p>• <strong>Step 2（求視重 R）：</strong>80 × (9.81 + 0.815) = <strong>850.0 N (≈ 86.65 kgf)</strong>，比實重增加 +65.2 N。</p>
+                 <p>• <strong>Step 3（t = 3.00s）：</strong>v<sub>y</sub> = 0.815 × 3 = <strong>2.45 m/s</strong>，Δy = 0.5 × 0.815 × 3² = <strong>3.67 m</strong>。</p>`,
           preset: "ex36", jump3s: true
         },
         {
-          title: "5. 等速巡航 vs 減速變輕",
-          html: `<p>• <strong>等速巡航 (a = 0)</strong>：T = 7,848 N，視重 R = 實重 784.8 N。</p>
-                 <p>• <strong>減速停靠 (a &lt; 0)</strong>：T &lt; 7,848 N，視重 R &lt; 784.8 N，感覺變輕。</p>`,
-          preset: "down"
-        },
-        {
-          title: "6. 極端實驗：鋼索斷裂完全失重",
-          html: `<p>當鋼索斷裂 <strong>T = 0 N</strong> 時，電梯以 <strong>a<sub>y</sub> = −9.81 m/s²</strong> 自由落下。</p>
-                 <div class="ppt-highlight">R = 80 × (9.81 − 9.81) = 0 N（完全失重漂浮）</div>`,
-          preset: "break"
+          title: "計算過程 4/4｜結果檢查與模擬器比對",
+          html: `<p>• <strong>數值一致驗證：</strong>a<sub>y</sub> = 0.815 m/s²、R = 850.0 N、v<sub>y</sub> = 2.45 m/s、Δy = 3.67 m 與 3D 模擬器完全一致。</p>
+                 <p>• <strong>極端值檢查：</strong>等速 (T = 7,848 N) 時 a<sub>y</sub> = 0、R = mg；斷索 (T = 0 N) 時 a<sub>y</sub> = −9.81 m/s²、R = 0。</p>
+                 <p>• <strong>比例驗證：</strong>乘客佔總質量 80/800 = 10%，淨力 652 N 的 10% = <strong>65.2 N</strong>，恰好等於視重增加量 ✓</p>`,
+          preset: "ex36", jump3s: true
         }
       ];
       let pptIdx = 0;
