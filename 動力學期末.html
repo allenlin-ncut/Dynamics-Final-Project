@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3-6例題期末小專題：搭電梯量體重 3D 互動模擬器</title>
+  <style>
+    :root {
+      --bg: #fff9f5;
+      --card: #ffffff;
+      --card-elev: #fef2f4;
+      --border: #ecdde4;
+      --accent: #7fd8be;
+      --accent-dark: #3d9e82;
+      --accent-dim: rgba(127, 216, 190, 0.25);
+      --pink: #ffb7c5;
+      --lavender: #d8ccff;
+      --lemon: #ffe28a;
+      --sky: #a5d8ff;
+      --text: #4a3f4b;
+      --muted: #8a7c8b;
+      --blue: #5aa9e6;
+      --green: #4fb88f;
+      --yellow: #f0ad4e;
+      --red: #f2748c;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fff9f5 0%, #f6f1ff 50%, #f0faf6 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #e3f7f0;
+      color: var(--accent-dark);
+      border: 1px solid #b8e8d8;
+      font-weight: 700;
+    }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button, .btn-link {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(140, 110, 130, 0.06);
+    }
+
+    button:hover, .btn-link:hover { border-color: var(--pink); background: #fff5f7; }
+    button:active, .btn-link:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: #204a3e; border-color: #6bc9ae; }
+    button.primary:hover { background: #6fd0b5; }
+    button.ppt-btn { background: var(--lavender); color: #3d2e6b; border-color: #c5b4f7; }
+    button.ppt-btn:hover { background: #cbbaff; }
+    .download-btn { background: var(--lemon); color: #5a4610; border-color: #ebd073; }
+    .download-btn:hover { background: #fadb75; border-color: #d9b84a; }
+    button.active { background: var(--accent-dim); border-color: var(--accent-dark); color: var(--accent-dark); }
+    button.danger { background: #ffe9ef; border-color: #f7b7c6; color: #b8425d; }
+    button.danger.active { background: var(--red); color: #ffffff; border-color: var(--red); }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 10px 26px rgba(155, 130, 145, 0.1);
+    }
+
+    .stage-col, .ctrl-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #fdf6f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .segmented { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .segmented button { min-height: 38px; font-size: 0.82rem; padding: 6px 12px; }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 25%, #fffdf9 0%, #f1eaf8 100%);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .canvas-box:active { cursor: grabbing; }
+    @media (max-width: 640px) { .canvas-box { height: 420px; } }
+    #simCanvas { width: 100%; height: 100%; display: block; }
+
+    .cam-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .view-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+
+    .playback {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: #fdf6f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .playback-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+    .scrub-wrap { display: flex; align-items: center; gap: 10px; width: 100%; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+      height: 36px;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #f3e4eb;
+      border: 1px solid #e6d1db;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--pink);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(190, 120, 140, 0.35);
+    }
+
+    .scrub-wrap input[type="range"] { flex: 1; }
+
+    .gauge-area {
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 480px) { .gauge-area { grid-template-columns: 1fr; } }
+
+    .gauge-box {
+      background: #fdfaf7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #gaugeCanvas { width: 100%; height: 195px; display: block; }
+    .gauge-readout { text-align: center; margin-top: -14px; }
+    .gauge-readout .big { font-size: 1.5rem; font-weight: 800; color: var(--accent-dark); }
+    .gauge-readout .sub { font-size: 0.86rem; color: var(--muted); }
+
+    .v-slider-card {
+      background: #fdfaf7;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .v-slider-title { font-size: 0.78rem; color: var(--muted); text-align: center; font-weight: 700; }
+    .v-slider-wrap { position: relative; height: 165px; width: 48px; display: flex; align-items: center; justify-content: center; }
+    .v-slider-wrap input[type="range"] { width: 160px; transform: rotate(-90deg); transform-origin: center; }
+    .v-val { font-size: 0.82rem; text-align: center; line-height: 1.3; }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fdf6f9;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .status-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .status-table th, .status-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .status-table tr.active-row { background: #e6f8f2; outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 700; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+    .preset-grid button {
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      text-align: center;
+      min-height: 48px;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .param-group { display: grid; gap: 10px; background: #fdfaf7; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .param-row label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 2px; font-weight: 600; }
+    .param-row input[type="range"] { width: 100%; }
+
+    .telemetry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .telemetry { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: #fdf6f9; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+    .kpi .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .kpi .v { font-size: 1rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+
+    .derivation {
+      background: #f5f1fc;
+      border: 1px solid #dfd6f0;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .derivation h3 { margin: 0 0 8px; font-family: var(--sans); font-size: 0.9rem; color: #5b459c; }
+    .derivation .eq { color: #3f3452; white-space: pre-wrap; }
+
+    .switch-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; cursor: pointer; min-height: 38px; font-weight: 600; }
+    .switch-label input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
+
+    dialog {
+      background: #fff9f5;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      max-width: 820px;
+      width: calc(100% - 28px);
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(90, 70, 90, 0.25);
+    }
+
+    dialog::backdrop { background: rgba(74, 63, 75, 0.45); backdrop-filter: blur(4px); }
+
+    .ppt-stage {
+      background: #ffffff;
+      border: 2px solid #ecdde4;
+      border-radius: 16px;
+      min-height: 340px;
+      padding: 28px 32px;
+      margin: 14px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(155, 130, 145, 0.08);
+    }
+
+    .ppt-stage h3 { margin: 0 0 12px; font-size: 1.45rem; color: #4a3f4b; }
+    .ppt-stage p { margin: 6px 0; font-size: 1.02rem; color: #615563; }
+    .ppt-highlight {
+      display: inline-block;
+      background: #ffe5ec;
+      color: #c24b67;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      margin: 8px 0;
+    }
+
+    .ppt-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>
+        3-6例題期末小專題
+        <span class="badge">動力學 3-2 例題 3-6</span>
+      </h1>
+    </div>
+    <div class="header-actions">
+      <button id="openPptBtn" class="ppt-btn" type="button">觀看 PPT 講解</button>
+      <a class="btn-link download-btn" href="3-6_presentation.pptx" download="3-6例題期末小專題簡報.pptx">下載 PPT</a>
+      <button id="resetCamBtn" type="button">重置 3D 視角</button>
+      <button id="resetBtn" type="button">重設例題 3-6</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage-col">
+      <div class="card">
+        <div class="mode-bar">
+          <div style="font-size:0.86rem; font-weight:700;">極端情境／斷索測試：</div>
+          <div class="segmented">
+            <button id="modeNormalBtn" class="active" type="button">一般模式</button>
+            <button id="modeExtremeBtn" class="danger" type="button">解除張力限制／鋼索斷裂實驗</button>
+          </div>
+        </div>
+
+        <div class="view-bar" style="margin-top:10px;">
+          <div class="segmented">
+            <button id="viewPassengerBtn" type="button">(1) 隔離乘客 (FBD)</button>
+            <button id="viewElevatorBtn" type="button">(2) 整台電梯 (總重)</button>
+            <button id="viewSplitBtn" class="active" type="button">(3) 並排對照</button>
+          </div>
+          <label class="switch-label">
+            <input id="autoPause3s" type="checkbox" checked />
+            t = 3.00 s 自動暫停檢核
+          </label>
+        </div>
+
+        <div class="canvas-box" id="canvasBox" style="margin-top:10px;">
+          <canvas id="simCanvas"></canvas>
+          <div class="cam-hint">滑鼠拖曳旋轉 3D 視角｜滾輪縮放</div>
+        </div>
+
+        <div class="playback" style="margin-top:10px;">
+          <div class="playback-row">
+            <div class="segmented">
+              <button id="playPauseBtn" class="primary" type="button">暫停</button>
+              <button class="speed-btn" data-speed="0.25" type="button">0.25x</button>
+              <button class="speed-btn" data-speed="0.5" type="button">0.5x</button>
+              <button class="speed-btn active" data-speed="1" type="button">1x</button>
+            </div>
+            <div class="segmented">
+              <button id="bmStartBtn" type="button">0.00s 起步</button>
+              <button id="bm3sBtn" type="button">3.00s 例題檢核</button>
+              <button id="bmBreakBtn" class="danger" type="button">斷索失重</button>
+            </div>
+          </div>
+          <div class="scrub-wrap">
+            <span class="tabular" style="min-width:64px; font-size:0.84rem;" id="timeLabel">t = 0.00s</span>
+            <input id="scrubSlider" type="range" min="0" max="6" step="0.01" value="0" />
+            <span class="tabular" style="font-size:0.8rem; color:var(--muted);">6.00s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="telemetry">
+          <div class="kpi"><div class="k">加速度 a<sub>y</sub></div><div class="v tabular" id="kpiA">0.00 m/s²</div></div>
+          <div class="kpi"><div class="k">速度 v<sub>y</sub></div><div class="v tabular" id="kpiV">0.00 m/s</div></div>
+          <div class="kpi"><div class="k">位移 Δy</div><div class="v tabular" id="kpiY">0.00 m</div></div>
+          <div class="kpi"><div class="k">彈簧秤視重 R</div><div class="v tabular" id="kpiR">0.0 N</div></div>
+        </div>
+
+        <div class="derivation" style="margin-top:12px;">
+          <h3>即時動態推導看板（g = 9.81 m/s²，向上為正）</h3>
+          <div class="eq" id="derivationText"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ctrl-col">
+      <div class="card">
+        <div class="gauge-area">
+          <div class="gauge-box">
+            <canvas id="gaugeCanvas"></canvas>
+            <div class="gauge-readout">
+              <div class="big tabular" id="gaugeKgf">80.0 kgf</div>
+              <div class="sub tabular" id="gaugeN">784.8 N（實重 784.8 N）</div>
+            </div>
+          </div>
+
+          <div class="v-slider-card">
+            <div class="v-slider-title">目標鋼索張力 T</div>
+            <div class="v-slider-wrap">
+              <input id="tensionSlider" type="range" min="0" max="15000" step="10" value="8500" />
+            </div>
+            <div class="v-val tabular">
+              <div>目標: <strong id="targetTLabel">8500 N</strong></div>
+              <div style="color:var(--accent-dark);">實際: <strong id="actualTLabel">8500 N</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner" style="margin-top:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="dot" id="statusDot"></span>
+            <strong id="statusTitle">與真實體重相同</strong>
+          </div>
+          <span class="tabular" id="statusDelta" style="font-size:0.84rem; color:var(--muted);">R/mg = 1.00×</span>
+        </div>
+
+        <table class="status-table" style="margin-top:8px;">
+          <thead>
+            <tr><th>狀態燈號</th><th>體感與狀態說明</th><th>判別條件</th></tr>
+          </thead>
+          <tbody id="statusTableBody">
+            <tr data-state="weightless"><td><span class="dot" style="background:var(--blue);"></span></td><td>完全失重（漂浮）</td><td class="tabular">T = 0 / R = 0</td></tr>
+            <tr data-state="lighter"><td><span class="dot" style="background:#74c0fc;"></span></td><td>變輕（向下加速/向上減速）</td><td class="tabular">a<sub>y</sub> &lt; -0.05</td></tr>
+            <tr data-state="normal"><td><span class="dot" style="background:var(--green);"></span></td><td>與真實體重相同</td><td class="tabular">|a<sub>y</sub>| ≤ 0.05</td></tr>
+            <tr data-state="heavier"><td><span class="dot" style="background:var(--yellow);"></span></td><td>感覺變重（向上加速）</td><td class="tabular">a<sub>y</sub> &gt; 0.05</td></tr>
+            <tr data-state="danger"><td><span class="dot" style="background:var(--red);"></span></td><td>超過安全張力 / 危險</td><td class="tabular">T ≥ 12000 N</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">情境快捷鍵</div>
+        <div class="preset-grid">
+          <button type="button" data-preset="ex36">
+            <span>(1) 例題 3-6</span>
+            <span class="tabular" style="font-size:0.72rem; color:var(--muted);">T=8500N, 80/720kg</span>
+          </button>
+          <button type="button" data-preset="up">
+            <span>(2) 起步加速</span>
+            <span class="tabular" style="font-size:0.72rem; color:var(--muted);">感覺變重</span>
+          </button>
+          <button type="button" data-preset="cruise">
+            <span>(3) 等速巡航</span>
+            <span class="tabular" style="font-size:0.72rem; color:var(--muted);">視重 = 實重</span>
+          </button>
+          <button type="button" data-preset="down">
+            <span>(4) 減速停靠</span>
+            <span class="tabular" style="font-size:0.72rem; color:var(--muted);">感覺變輕</span>
+          </button>
+          <button type="button" data-preset="break" class="danger">
+            <span>(5) 鋼索斷裂</span>
+            <span style="font-size:0.72rem;">完全失重 (T=0)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; font-size:0.92rem; margin-bottom:8px;">質量參數調整</div>
+        <div class="param-group">
+          <div class="param-row">
+            <label for="massPSlider"><span>乘客質量 m</span><span class="tabular" id="massPLabel">80 kg</span></label>
+            <input id="massPSlider" type="range" min="30" max="150" step="1" value="80" />
+          </div>
+          <div class="param-row">
+            <label for="massCSlider"><span>車廂質量 M<sub>c</sub></span><span class="tabular" id="massCLabel">720 kg</span></label>
+            <input id="massCSlider" type="range" min="300" max="1200" step="10" value="720" />
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="pptDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <h2 style="margin:0; font-size:1.15rem;">PPT 教學簡報｜動力學 3-2 例題 3-6</h2>
+      <div style="display:flex; gap:8px;">
+        <a class="btn-link download-btn" href="3-6_presentation.pptx" download="3-6例題期末小專題簡報.pptx">下載 PPT</a>
+        <button id="closePptBtn" type="button">關閉簡報</button>
+      </div>
+    </div>
+
+    <div class="ppt-stage" id="pptStage"></div>
+
+    <div class="ppt-controls">
+      <div class="segmented">
+        <button id="pptPrevBtn" type="button">← 上一頁</button>
+        <button id="pptNextBtn" class="primary" type="button">下一頁 →</button>
+      </div>
+      <span class="tabular" id="pptCounter" style="font-weight:700; color:var(--muted);">1 / 7</span>
+      <button id="pptTryBtn" class="ppt-btn" type="button">操作本頁範例</button>
+    </div>
+  </dialog>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const G = 9.81;
+      const MAX_T_NORMAL = 15000;
+      const SAFE_T_LIMIT = 12000;
+      const T_MAX_TIME = 6.0;
+
+      const state = {
+        m: 80, Mc: 720, targetT: 8500, actualT: 8500,
+        extremeMode: false, cableBroken: false, view: "split",
+        playing: true, speed: 1, t: 0, vy: 0, y: 0, ay: 0, R: 0,
+        autoPause3s: true, pausedAt3sDone: false, floatPhase: 0, scrollOffset: 0, lastTs: 0,
+        camYaw: -0.45, camPitch: 0.22, camDist: 7.4,
+      };
+
+      const slides = [
+        {
+          title: "動力學 3-2 ｜ 搭電梯量體重（例題 3-6）",
+          html: `<p>透過 <strong>牛頓第二定律 (ΣF = ma)</strong> 與 <strong>自由體圖隔離法</strong>，解讀搭電梯時的視重變化。</p>
+                 <div class="ppt-highlight">核心觀念：體重計量到的是支撐力 R，不是重力 mg！</div>`,
+          preset: "ex36"
+        },
+        {
+          title: "1. 例題 3-6 已知條件",
+          html: `<p>• 乘客質量：<strong>m = 80 kg</strong></p>
+                 <p>• 電梯車廂質量：<strong>M<sub>c</sub> = 720 kg</strong></p>
+                 <p>• 向上鋼索張力：<strong>T = 8,500 N</strong></p>
+                 <p>• 重力加速度：<strong>g = 9.81 m/s²</strong></p>`,
+          preset: "ex36"
+        },
+        {
+          title: "2. 步驟一：隔離整台電梯求加速度 a",
+          html: `<p>將車廂與乘客視為一體，總質量 = 720 + 80 = <strong>800 kg</strong>，總重 = <strong>7,848 N</strong>。</p>
+                 <div class="ppt-highlight">a<sub>y</sub> = (8500 − 7848) / 800 = 0.815 m/s²</div>
+                 <p>因為張力大於總重，電梯產生<strong>向上加速度</strong>。</p>`,
+          preset: "up"
+        },
+        {
+          title: "3. 步驟二：隔離乘客求視重 R",
+          html: `<p>改以乘客單獨作為自由體圖，受向上支撐力 R 與向下重力 mg。</p>
+                 <div class="ppt-highlight">R = m(g + a<sub>y</sub>) = 80 × (9.81 + 0.815) = 850.0 N</div>
+                 <p>換算約 <strong>86.6 kgf</strong>，感覺比平常變重了！</p>`,
+          preset: "ex36"
+        },
+        {
+          title: "4. t = 3.00 秒運動學檢核",
+          html: `<p>若電梯由靜止出發並維持 <strong>a = 0.815 m/s²</strong>：</p>
+                 <p>• 3 秒後速度：<strong>v = at = 2.45 m/s</strong></p>
+                 <p>• 3 秒上升位移：<strong>Δy = ½at² = 3.67 m</strong></p>`,
+          preset: "ex36", jump3s: true
+        },
+        {
+          title: "5. 等速巡航 vs 減速變輕",
+          html: `<p>• <strong>等速巡航 (a = 0)</strong>：T = 7,848 N，視重 R = 實重 784.8 N。</p>
+                 <p>• <strong>減速停靠 (a &lt; 0)</strong>：T &lt; 7,848 N，視重 R &lt; 784.8 N，感覺變輕。</p>`,
+          preset: "down"
+        },
+        {
+          title: "6. 極端實驗：鋼索斷裂完全失重",
+          html: `<p>當鋼索斷裂 <strong>T = 0 N</strong> 時，電梯以 <strong>a<sub>y</sub> = −9.81 m/s²</strong> 自由落下。</p>
+                 <div class="ppt-highlight">R = 80 × (9.81 − 9.81) = 0 N（完全失重漂浮）</div>`,
+          preset: "break"
+        }
+      ];
+      let pptIdx = 0;
+
+      const el = {
+        simCanvas: document.getElementById("simCanvas"),
+        canvasBox: document.getElementById("canvasBox"),
+        gaugeCanvas: document.getElementById("gaugeCanvas"),
+        modeNormalBtn: document.getElementById("modeNormalBtn"),
+        modeExtremeBtn: document.getElementById("modeExtremeBtn"),
+        viewPassengerBtn: document.getElementById("viewPassengerBtn"),
+        viewElevatorBtn: document.getElementById("viewElevatorBtn"),
+        viewSplitBtn: document.getElementById("viewSplitBtn"),
+        autoPause3s: document.getElementById("autoPause3s"),
+        playPauseBtn: document.getElementById("playPauseBtn"),
+        scrubSlider: document.getElementById("scrubSlider"),
+        timeLabel: document.getElementById("timeLabel"),
+        bmStartBtn: document.getElementById("bmStartBtn"),
+        bm3sBtn: document.getElementById("bm3sBtn"),
+        bmBreakBtn: document.getElementById("bmBreakBtn"),
+        tensionSlider: document.getElementById("tensionSlider"),
+        targetTLabel: document.getElementById("targetTLabel"),
+        actualTLabel: document.getElementById("actualTLabel"),
+        massPSlider: document.getElementById("massPSlider"),
+        massPLabel: document.getElementById("massPLabel"),
+        massCSlider: document.getElementById("massCSlider"),
+        massCLabel: document.getElementById("massCLabel"),
+        kpiA: document.getElementById("kpiA"),
+        kpiV: document.getElementById("kpiV"),
+        kpiY: document.getElementById("kpiY"),
+        kpiR: document.getElementById("kpiR"),
+        gaugeKgf: document.getElementById("gaugeKgf"),
+        gaugeN: document.getElementById("gaugeN"),
+        statusDot: document.getElementById("statusDot"),
+        statusTitle: document.getElementById("statusTitle"),
+        statusDelta: document.getElementById("statusDelta"),
+        statusTableBody: document.getElementById("statusTableBody"),
+        derivationText: document.getElementById("derivationText"),
+        resetBtn: document.getElementById("resetBtn"),
+        resetCamBtn: document.getElementById("resetCamBtn"),
+        openPptBtn: document.getElementById("openPptBtn"),
+        closePptBtn: document.getElementById("closePptBtn"),
+        pptDialog: document.getElementById("pptDialog"),
+        pptStage: document.getElementById("pptStage"),
+        pptPrevBtn: document.getElementById("pptPrevBtn"),
+        pptNextBtn: document.getElementById("pptNextBtn"),
+        pptCounter: document.getElementById("pptCounter"),
+        pptTryBtn: document.getElementById("pptTryBtn"),
+      };
+
+      const simCtx = el.simCanvas.getContext("2d");
+      const gaugeCtx = el.gaugeCanvas.getContext("2d");
+
+      function renderPpt() {
+        const s = slides[pptIdx];
+        el.pptStage.innerHTML = `<h3>${s.title}</h3>${s.html}`;
+        el.pptCounter.textContent = `${pptIdx + 1} / ${slides.length}`;
+      }
+
+      el.openPptBtn.addEventListener("click", () => { renderPpt(); el.pptDialog.showModal(); });
+      el.closePptBtn.addEventListener("click", () => el.pptDialog.close());
+      el.pptPrevBtn.addEventListener("click", () => { pptIdx = (pptIdx - 1 + slides.length) % slides.length; renderPpt(); });
+      el.pptNextBtn.addEventListener("click", () => { pptIdx = (pptIdx + 1) % slides.length; renderPpt(); });
+      el.pptTryBtn.addEventListener("click", () => {
+        const s = slides[pptIdx];
+        applyPreset(s.preset, true);
+        if (s.jump3s) { resetKinematicsTo(3.0); state.playing = false; syncUI(); }
+        el.pptDialog.close();
+      });
+
+      function createProjector(cx, cy, fov, yaw, pitch, dist) {
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+        return function project(x, y, z) {
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+          const y2 = y * cosP - z1 * sinP;
+          const z2 = y * sinP + z1 * cosP;
+          const cz = z2 + dist;
+          if (cz < 0.25) return null;
+          const scale = fov / cz;
+          return { x: cx + x1 * scale, y: cy - y2 * scale, z: cz, s: scale };
+        };
+      }
+
+      class Scene3D {
+        constructor(project) { this.project = project; this.prims = []; }
+        addPoly(pts, fill, stroke = null, lineWidth = 1) {
+          const proj = []; let zSum = 0;
+          for (let i = 0; i < pts.length; i++) {
+            const p = this.project(pts[i][0], pts[i][1], pts[i][2]);
+            if (!p) return;
+            proj.push(p); zSum += p.z;
+          }
+          this.prims.push({ type: "poly", z: zSum / pts.length, proj, fill, stroke, lineWidth });
+        }
+        addLine(p1, p2, stroke, lineWidth = 1.5, dash = null) {
+          const a = this.project(p1[0], p1[1], p1[2]);
+          const b = this.project(p2[0], p2[1], p2[2]);
+          if (!a || !b) return;
+          this.prims.push({ type: "line", z: (a.z + b.z) * 0.5, a, b, stroke, lineWidth, dash });
+        }
+        addBox(cx, cy, cz, w, h, d, fills, stroke = null, lineWidth = 1) {
+          const hw = w / 2, hh = h / 2, hd = d / 2;
+          const v = [
+            [cx - hw, cy - hh, cz - hd], [cx + hw, cy - hh, cz - hd],
+            [cx + hw, cy + hh, cz - hd], [cx - hw, cy + hh, cz - hd],
+            [cx - hw, cy - hh, cz + hd], [cx + hw, cy - hh, cz + hd],
+            [cx + hw, cy + hh, cz + hd], [cx - hw, cy + hh, cz + hd],
+          ];
+          const faces = [
+            { idx: [0, 1, 2, 3], c: fills.back || fills.side },
+            { idx: [4, 5, 6, 7], c: fills.front || fills.side },
+            { idx: [0, 4, 7, 3], c: fills.left || fills.side },
+            { idx: [1, 5, 6, 2], c: fills.right || fills.side },
+            { idx: [3, 2, 6, 7], c: fills.top || fills.side },
+            { idx: [0, 1, 5, 4], c: fills.bottom || fills.side },
+          ];
+          for (const f of faces) {
+            if (!f.c && !stroke) continue;
+            this.addPoly(f.idx.map(i => v[i]), f.c, stroke, lineWidth);
+          }
+        }
+        addSphere(x, y, z, r, fill, stroke = null) {
+          const p = this.project(x, y, z);
+          if (!p) return;
+          this.prims.push({ type: "sphere", z: p.z, p, r: r * p.s, fill, stroke });
+        }
+        addArrow(p1, p2, color, label = "", align = "left", lineWidth = 4) {
+          const a = this.project(p1[0], p1[1], p1[2]);
+          const b = this.project(p2[0], p2[1], p2[2]);
+          if (!a || !b || Math.hypot(b.x - a.x, b.y - a.y) < 3) return;
+          this.prims.push({ type: "arrow", z: Math.min(a.z, b.z) - 0.15, a, b, color, label, align, lineWidth });
+        }
+        addText(pos, text, color, font = "bold 12px ui-monospace, monospace", align = "center", bg = null) {
+          const p = this.project(pos[0], pos[1], pos[2]);
+          if (!p) return;
+          this.prims.push({ type: "text", z: p.z - 0.2, p, text, color, font, align, bg });
+        }
+        render(ctx) {
+          this.prims.sort((a, b) => b.z - a.z);
+          for (const pr of this.prims) {
+            ctx.save();
+            if (pr.type === "poly") {
+              ctx.beginPath();
+              ctx.moveTo(pr.proj[0].x, pr.proj[0].y);
+              for (let i = 1; i < pr.proj.length; i++) ctx.lineTo(pr.proj[i].x, pr.proj[i].y);
+              ctx.closePath();
+              if (pr.fill) { ctx.fillStyle = pr.fill; ctx.fill(); }
+              if (pr.stroke) { ctx.strokeStyle = pr.stroke; ctx.lineWidth = pr.lineWidth; ctx.stroke(); }
+            } else if (pr.type === "line") {
+              ctx.strokeStyle = pr.stroke; ctx.lineWidth = pr.lineWidth;
+              if (pr.dash) ctx.setLineDash(pr.dash);
+              ctx.beginPath(); ctx.moveTo(pr.a.x, pr.a.y); ctx.lineTo(pr.b.x, pr.b.y); ctx.stroke();
+            } else if (pr.type === "sphere") {
+              ctx.beginPath(); ctx.arc(pr.p.x, pr.p.y, Math.max(1.5, pr.r), 0, Math.PI * 2);
+              if (pr.fill) { ctx.fillStyle = pr.fill; ctx.fill(); }
+              if (pr.stroke) { ctx.strokeStyle = pr.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+            } else if (pr.type === "arrow") {
+              const { a, b, color, label, align, lineWidth } = pr;
+              const angle = Math.atan2(b.y - a.y, b.x - a.x), head = 11;
+              ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lineWidth; ctx.lineCap = "round";
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(b.x, b.y);
+              ctx.lineTo(b.x - head * Math.cos(angle - 0.48), b.y - head * Math.sin(angle - 0.48));
+              ctx.lineTo(b.x - head * Math.cos(angle + 0.48), b.y - head * Math.sin(angle + 0.48));
+              ctx.closePath(); ctx.fill();
+              if (label) {
+                ctx.font = "bold 12px ui-monospace, monospace";
+                ctx.textAlign = align; ctx.textBaseline = "middle";
+                const tx = align === "left" ? b.x + 10 : b.x - 10, ty = b.y;
+                const tw = ctx.measureText(label).width + 8;
+                ctx.fillStyle = "rgba(255,255,255,0.9)";
+                ctx.fillRect(align === "left" ? tx - 4 : tx - tw + 4, ty - 10, tw, 20);
+                ctx.fillStyle = color; ctx.fillText(label, tx, ty);
+              }
+            } else if (pr.type === "text") {
+              ctx.font = pr.font; ctx.textAlign = pr.align; ctx.textBaseline = "middle";
+              if (pr.bg) {
+                const tw = ctx.measureText(pr.text).width + 10;
+                const rx = pr.align === "center" ? pr.p.x - tw / 2 : pr.align === "left" ? pr.p.x - 5 : pr.p.x - tw + 5;
+                ctx.fillStyle = pr.bg; ctx.fillRect(rx, pr.p.y - 10, tw, 20);
+              }
+              ctx.fillStyle = pr.color; ctx.fillText(pr.text, pr.p.x, pr.p.y);
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      function resizeCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(10, Math.round(rect.width * dpr));
+        const h = Math.max(10, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: rect.width, h: rect.height };
+      }
+
+      function computePhysics() {
+        const totalM = state.Mc + state.m;
+        const effectiveT = state.cableBroken ? 0 : state.actualT;
+        state.ay = (effectiveT - totalM * G) / totalM;
+        state.R = Math.max(0, state.m * (G + state.ay));
+      }
+
+      function getMotionStatus() {
+        const effectiveT = state.cableBroken ? 0 : state.actualT;
+        if (effectiveT <= 0.5 || state.R <= 0.01) return { key: "weightless", label: "完全失重（漂浮）", color: "#5aa9e6" };
+        if (effectiveT >= SAFE_T_LIMIT) return { key: "danger", label: "超過安全張力 / 危險", color: "#f2748c" };
+        if (Math.abs(state.ay) <= 0.05) return { key: "normal", label: "與真實體重相同", color: "#4fb88f" };
+        if (state.ay < -0.05) return { key: "lighter", label: "變輕（向下加速）", color: "#74c0fc" };
+        return { key: "heavier", label: "感覺變重（向上加速）", color: "#f0ad4e" };
+      }
+
+      function resetKinematicsTo(tVal) {
+        state.t = tVal; computePhysics();
+        state.vy = state.ay * tVal; state.y = 0.5 * state.ay * tVal * tVal;
+        state.pausedAt3sDone = tVal >= 3.0; el.scrubSlider.value = tVal.toFixed(2);
+      }
+
+      function applyPreset(name, instantT = true) {
+        if (name === "ex36") {
+          state.m = 80; state.Mc = 720; state.targetT = 8500;
+          state.cableBroken = false; state.extremeMode = false; state.view = "split";
+          if (instantT) state.actualT = 8500; resetKinematicsTo(0); state.playing = true;
+        } else if (name === "up") {
+          state.targetT = Math.round((state.Mc + state.m) * (G + 1.8));
+          state.cableBroken = false; if (instantT) state.actualT = state.targetT;
+          resetKinematicsTo(0); state.playing = true;
+        } else if (name === "cruise") {
+          state.targetT = Math.round((state.Mc + state.m) * G);
+          state.cableBroken = false; if (instantT) state.actualT = state.targetT;
+          computePhysics(); state.vy = 2.0; state.t = 0; state.y = 0; state.playing = true;
+        } else if (name === "down") {
+          state.targetT = Math.max(0, Math.round((state.Mc + state.m) * (G - 2.2)));
+          state.cableBroken = false; if (instantT) state.actualT = state.targetT;
+          resetKinematicsTo(0); state.playing = true;
+        } else if (name === "break") {
+          state.extremeMode = true; state.cableBroken = true;
+          state.targetT = 0; state.actualT = 0; resetKinematicsTo(0); state.playing = true;
+        }
+        syncUI();
+      }
+
+      function syncUI() {
+        el.modeNormalBtn.classList.toggle("active", !state.extremeMode);
+        el.modeExtremeBtn.classList.toggle("active", state.extremeMode);
+        el.tensionSlider.max = state.extremeMode ? 18000 : MAX_T_NORMAL;
+        el.tensionSlider.value = state.targetT;
+        el.targetTLabel.textContent = `${Math.round(state.targetT)} N`;
+        el.actualTLabel.textContent = `${Math.round(state.cableBroken ? 0 : state.actualT)} N`;
+        el.massPSlider.value = state.m; el.massPLabel.textContent = `${state.m} kg`;
+        el.massCSlider.value = state.Mc; el.massCLabel.textContent = `${state.Mc} kg`;
+        el.viewPassengerBtn.classList.toggle("active", state.view === "passenger");
+        el.viewElevatorBtn.classList.toggle("active", state.view === "elevator");
+        el.viewSplitBtn.classList.toggle("active", state.view === "split");
+        el.playPauseBtn.textContent = state.playing ? "暫停" : "繼續";
+        el.timeLabel.textContent = `t = ${state.t.toFixed(2)}s`;
+        el.scrubSlider.value = Math.min(T_MAX_TIME, state.t).toFixed(2);
+        document.querySelectorAll(".speed-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.speed) === state.speed));
+      }
+
+      function drawElevatorScene3D(ctx, x, y, w, h, showPassengerFBD, showElevatorFBD) {
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        const project = createProjector(x + w / 2, y + h * 0.54, Math.min(w, h) * 1.45, state.camYaw, state.camPitch, state.camDist);
+        const scene = new Scene3D(project);
+        const totalM = state.Mc + state.m, effectiveT = state.cableBroken ? 0 : state.actualT;
+
+        const hShaft = 3.8;
+        for (const [px, pz] of [[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]]) {
+          scene.addLine([px, -hShaft, pz], [px, hShaft, pz], "rgba(180, 155, 195, 0.55)", 2);
+        }
+
+        const floorGap = 1.6, modOffset = ((state.scrollOffset % floorGap) + floorGap) % floorGap;
+        for (let k = -3; k <= 3; k++) {
+          const fy = k * floorGap - modOffset;
+          if (Math.abs(fy) > hShaft + 0.5) continue;
+          const col = "rgba(210, 190, 220, 0.65)";
+          scene.addLine([-1.4, fy, -1.4], [1.4, fy, -1.4], col, 1);
+          scene.addLine([1.4, fy, -1.4], [1.4, fy, 1.4], col, 1);
+          scene.addLine([1.4, fy, 1.4], [-1.4, fy, 1.4], col, 1);
+          scene.addLine([-1.4, fy, 1.4], [-1.4, fy, -1.4], col, 1);
+          const fn = Math.max(1, 12 + Math.round((state.scrollOffset + fy) / floorGap) % 20);
+          scene.addText([-1.55, fy, -1.4], `${fn}F`, "#9c8ba8", "10px ui-monospace, monospace", "right");
+        }
+
+        const carW = 1.85, carH = 2.4, carD = 1.65, carTopY = 1.2, carBotY = -1.2;
+        if (!state.cableBroken && effectiveT > 0) {
+          const thick = Math.max(2.5, Math.min(9, 2 + (effectiveT / 15000) * 7));
+          scene.addLine([0, carTopY + 0.15, 0], [0, hShaft, 0], effectiveT >= SAFE_T_LIMIT ? "#f2748c" : "#b8a6c9", thick);
+          scene.addBox(0, carTopY + 0.08, 0, 0.36, 0.16, 0.36, { side: "#d8ccff", top: "#ede6ff" }, "#9f87db", 1);
+        } else {
+          scene.addLine([0, hShaft, 0], [0, hShaft - 1.1, 0], "#f2748c", 4, [6, 5]);
+          scene.addText([0, hShaft - 1.35, 0], "鋼索斷裂 (T=0)", "#d64564", "bold 12px system-ui, sans-serif", "center", "rgba(255,255,255,0.9)");
+        }
+
+        const carStroke = state.cableBroken ? "#f2748c" : "#7fd8be";
+        scene.addBox(0, carBotY + 0.06, 0, carW, 0.12, carD, { top: "#ffe5ec", bottom: "#f5ccd7", side: "#ffd6e2" }, carStroke, 1.5);
+        scene.addBox(0, carTopY - 0.05, 0, carW, 0.1, carD, { top: "#dff6ee", bottom: "#c4ebdd", side: "#d2f2e6" }, carStroke, 1.5);
+        const glassColor = "rgba(127, 216, 190, 0.12)";
+        scene.addBox(0, 0, 0, carW, carH - 0.1, carD, { back: glassColor, left: glassColor, right: glassColor, front: "rgba(255,255,255,0.06)" }, "rgba(127,216,190,0.5)", 1);
+
+        const scaleY = carBotY + 0.19;
+        scene.addBox(0, scaleY, 0, 0.85, 0.14, 0.72, { top: "#ffe28a", side: "#f7d46c", bottom: "#e6bf53" }, "#d9a930", 1.2);
+
+        const floatOffset = state.R <= 0.01 ? 0.28 + Math.sin(state.floatPhase) * 0.1 : 0;
+        const feetY = scaleY + 0.07 + floatOffset;
+        scene.addBox(-0.12, feetY + 0.28, 0, 0.14, 0.56, 0.16, { side: "#a5d8ff", front: "#bde2ff" });
+        scene.addBox(0.12, feetY + 0.28, 0, 0.14, 0.56, 0.16, { side: "#a5d8ff", front: "#bde2ff" });
+        scene.addBox(0, feetY + 0.84, 0, 0.44, 0.58, 0.24, { front: "#ffb7c5", top: "#ffd0da", side: "#f7a1b3" }, "rgba(255,255,255,0.6)", 1);
+        const armLift = floatOffset * 0.9;
+        scene.addLine([-0.24, feetY + 1.05, 0], [-0.46, feetY + 0.65 + armLift, 0.08], "#ffdfc4", 5);
+        scene.addLine([0.24, feetY + 1.05, 0], [0.46, feetY + 0.65 + armLift, 0.08], "#ffdfc4", 5);
+        scene.addSphere(0, feetY + 1.32, 0, 0.19, "#ffdfc4", "#e8bfa0");
+
+        if (showPassengerFBD) {
+          const rLen = Math.min(1.65, state.R * 0.0014), mgLen = Math.min(1.65, state.m * G * 0.0014);
+          scene.addArrow([-0.38, feetY + 0.05, 0.2], [-0.38, feetY + 0.05 + rLen, 0.2], "#3d9e82", `R=${state.R.toFixed(0)}N`, "right", 4);
+          scene.addArrow([0.38, feetY + 0.82, 0.2], [0.38, feetY + 0.82 - mgLen, 0.2], "#e08e2b", `mg=${(state.m * G).toFixed(0)}N`, "left", 4);
+        }
+        if (showElevatorFBD) {
+          const tLen = Math.min(1.75, effectiveT * 0.00018), wLen = Math.min(1.75, totalM * G * 0.00018);
+          scene.addArrow([-0.55, carTopY + 0.1, 0.25], [-0.55, carTopY + 0.1 + tLen, 0.25], "#6f59b8", `T=${effectiveT.toFixed(0)}N`, "right", 4.5);
+          scene.addArrow([0.55, carBotY, 0.25], [0.55, carBotY - wLen, 0.25], "#d95b77", `W=${(totalM * G).toFixed(0)}N`, "left", 4.5);
+        }
+        if (Math.abs(state.vy) > 0.05) {
+          const dir = state.vy > 0 ? 1 : -1;
+          scene.addArrow([1.55, -dir * 0.45, 0], [1.55, dir * 0.65, 0], "#5aa9e6", state.vy > 0 ? "向上" : "向下", "left", 3.5);
+        }
+
+        scene.render(ctx);
+        ctx.fillStyle = "rgba(255,255,255,0.88)"; ctx.fillRect(x + 12, y + 12, 166, 26);
+        ctx.fillStyle = "#4a3f4b"; ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(showPassengerFBD ? "(1) 3D 隔離乘客 FBD" : "(2) 3D 整台電梯 FBD", x + 20, y + 25);
+        ctx.restore();
+      }
+
+      function drawSim() {
+        const { w, h } = resizeCanvas(el.simCanvas);
+        simCtx.clearRect(0, 0, w, h);
+        if (state.view === "passenger") drawElevatorScene3D(simCtx, 0, 0, w, h, true, false);
+        else if (state.view === "elevator") drawElevatorScene3D(simCtx, 0, 0, w, h, false, true);
+        else {
+          const half = w / 2;
+          drawElevatorScene3D(simCtx, 0, 0, half, h, true, false);
+          simCtx.strokeStyle = "#ecdde4"; simCtx.lineWidth = 2;
+          simCtx.beginPath(); simCtx.moveTo(half, 10); simCtx.lineTo(half, h - 10); simCtx.stroke();
+          drawElevatorScene3D(simCtx, half, 0, half, h, false, true);
+        }
+      }
+
+      function drawGauge() {
+        const { w, h } = resizeCanvas(el.gaugeCanvas);
+        gaugeCtx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h - 24, r = Math.min(w * 0.42, h - 38);
+        const maxR = Math.max(1500, state.m * G * 2.1);
+        [{ from: 0, to: 0.38, color: "#a5d8ff" }, { from: 0.38, to: 0.56, color: "#7fd8be" }, { from: 0.56, to: 0.82, color: "#ffe28a" }, { from: 0.82, to: 1.0, color: "#ffb7c5" }].forEach((z) => {
+          gaugeCtx.beginPath(); gaugeCtx.arc(cx, cy, r, Math.PI + z.from * Math.PI, Math.PI + z.to * Math.PI);
+          gaugeCtx.strokeStyle = z.color; gaugeCtx.lineWidth = 14; gaugeCtx.stroke();
+        });
+        const angle = Math.PI + Math.max(0, Math.min(1, state.R / maxR)) * Math.PI;
+        gaugeCtx.beginPath(); gaugeCtx.moveTo(cx, cy); gaugeCtx.lineTo(cx + Math.cos(angle) * (r - 6), cy + Math.sin(angle) * (r - 6));
+        gaugeCtx.strokeStyle = "#4a3f4b"; gaugeCtx.lineWidth = 3.5; gaugeCtx.lineCap = "round"; gaugeCtx.stroke();
+        gaugeCtx.beginPath(); gaugeCtx.arc(cx, cy, 7, 0, Math.PI * 2); gaugeCtx.fillStyle = "#ffb7c5"; gaugeCtx.fill();
+      }
+
+      function updateReadouts() {
+        const totalM = state.Mc + state.m, effectiveT = state.cableBroken ? 0 : state.actualT;
+        const realW = state.m * G, kgf = state.R / G;
+        el.kpiA.textContent = `${state.ay.toFixed(3)} m/s²`;
+        el.kpiV.textContent = `${state.vy.toFixed(2)} m/s`;
+        el.kpiY.textContent = `${state.y.toFixed(2)} m`;
+        el.kpiR.textContent = `${state.R.toFixed(1)} N`;
+        el.gaugeKgf.textContent = `${kgf.toFixed(1)} kgf`;
+        el.gaugeN.textContent = `${state.R.toFixed(1)} N（實重 ${realW.toFixed(1)} N）`;
+        el.actualTLabel.textContent = `${Math.round(effectiveT)} N`;
+        const st = getMotionStatus();
+        el.statusDot.style.background = st.color; el.statusTitle.textContent = st.label;
+        el.statusDelta.textContent = `R / mg = ${(realW > 0 ? state.R / realW : 0).toFixed(2)}×`;
+        el.statusTableBody.querySelectorAll("tr").forEach((tr) => tr.classList.toggle("active-row", tr.dataset.state === st.key));
+        el.derivationText.textContent =
+          `(1) 整台電梯求加速度 a_y：\n    a_y = [ ${effectiveT.toFixed(0)} - (${state.Mc} + ${state.m}) × ${G} ] / ${totalM} = ${state.ay.toFixed(3)} m/s²\n\n` +
+          `(2) 隔離乘客求視重 R：\n    R = max(0, ${state.m} × (${G} + (${state.ay.toFixed(3)}))) = ${state.R.toFixed(1)} N (≈ ${kgf.toFixed(2)} kgf)`;
+        el.timeLabel.textContent = `t = ${state.t.toFixed(2)}s`;
+        el.scrubSlider.value = Math.min(T_MAX_TIME, state.t).toFixed(2);
+      }
+
+      function tick(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const rawDt = Math.min(0.05, (ts - state.lastTs) / 1000); state.lastTs = ts;
+        if (!state.cableBroken) {
+          state.actualT += (state.targetT - state.actualT) * (1 - Math.exp(-rawDt * 6));
+          if (Math.abs(state.targetT - state.actualT) < 0.8) state.actualT = state.targetT;
+        } else state.actualT = 0;
+        computePhysics();
+        if (state.playing) {
+          const dt = rawDt * state.speed; state.t += dt;
+          if (state.autoPause3s && !state.pausedAt3sDone && state.t >= 3.0) { state.t = 3.0; state.pausedAt3sDone = true; state.playing = false; syncUI(); }
+          if (state.t > T_MAX_TIME) { state.t = T_MAX_TIME; state.playing = false; syncUI(); }
+          state.vy += state.ay * dt; state.y += state.vy * dt; state.scrollOffset += state.vy * dt * 0.48;
+          if (state.R <= 0.01) state.floatPhase += dt * 4.5;
+        }
+        updateReadouts(); drawSim(); drawGauge(); requestAnimationFrame(tick);
+      }
+
+      let dragging = false, lastX = 0, lastY = 0;
+      el.canvasBox.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; el.canvasBox.setPointerCapture(e.pointerId); });
+      el.canvasBox.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        state.camYaw += (e.clientX - lastX) * 0.008;
+        state.camPitch = Math.max(-0.8, Math.min(0.85, state.camPitch + (e.clientY - lastY) * 0.008));
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      el.canvasBox.addEventListener("pointerup", (e) => { dragging = false; el.canvasBox.releasePointerCapture(e.pointerId); });
+      el.canvasBox.addEventListener("wheel", (e) => { e.preventDefault(); state.camDist = Math.max(4.5, Math.min(13.5, state.camDist + e.deltaY * 0.004)); }, { passive: false });
+      el.resetCamBtn.addEventListener("click", () => { state.camYaw = -0.45; state.camPitch = 0.22; state.camDist = 7.4; });
+
+      el.modeNormalBtn.addEventListener("click", () => { state.extremeMode = false; state.cableBroken = false; if (state.targetT > MAX_T_NORMAL) state.targetT = MAX_T_NORMAL; syncUI(); });
+      el.modeExtremeBtn.addEventListener("click", () => { state.extremeMode = true; syncUI(); });
+      el.viewPassengerBtn.addEventListener("click", () => { state.view = "passenger"; syncUI(); });
+      el.viewElevatorBtn.addEventListener("click", () => { state.view = "elevator"; syncUI(); });
+      el.viewSplitBtn.addEventListener("click", () => { state.view = "split"; syncUI(); });
+      el.autoPause3s.addEventListener("change", (e) => { state.autoPause3s = e.target.checked; });
+      el.playPauseBtn.addEventListener("click", () => { if (state.t >= T_MAX_TIME) resetKinematicsTo(0); state.playing = !state.playing; syncUI(); });
+      document.querySelectorAll(".speed-btn").forEach((b) => b.addEventListener("click", () => { state.speed = Number(b.dataset.speed); syncUI(); }));
+      el.bmStartBtn.addEventListener("click", () => { resetKinematicsTo(0); state.playing = true; syncUI(); });
+      el.bm3sBtn.addEventListener("click", () => { resetKinematicsTo(3.0); state.playing = false; syncUI(); });
+      el.bmBreakBtn.addEventListener("click", () => applyPreset("break", true));
+      el.scrubSlider.addEventListener("input", (e) => { state.playing = false; resetKinematicsTo(Number(e.target.value)); syncUI(); });
+      el.tensionSlider.addEventListener("input", (e) => { state.targetT = Number(e.target.value); state.cableBroken = state.targetT <= 0 && state.extremeMode; el.targetTLabel.textContent = `${Math.round(state.targetT)} N`; });
+      el.massPSlider.addEventListener("input", (e) => { state.m = Number(e.target.value); el.massPLabel.textContent = `${state.m} kg`; });
+      el.massCSlider.addEventListener("input", (e) => { state.Mc = Number(e.target.value); el.massCLabel.textContent = `${state.Mc} kg`; });
+      document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset, false)));
+      el.resetBtn.addEventListener("click", () => applyPreset("ex36", true));
+      window.addEventListener("resize", () => { drawSim(); drawGauge(); });
+
+      applyPreset("ex36", true);
+      drawSim();
+      drawGauge();
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
